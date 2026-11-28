@@ -1,0 +1,77 @@
+import { describe, expect, test } from 'vitest';
+import data from '../../data/flag-attributes.json';
+import type { FlagAttributes } from '#lib/models/flags.js';
+import { createFlagComparer, type SimilarityAspect } from './comparer.js';
+
+const flags = data as Record<string, FlagAttributes>;
+const comparer = createFlagComparer(flags);
+
+const allPairs = Object.keys(flags).flatMap((code) =>
+	comparer.rank(code).map((ranked) => ranked.similarity)
+);
+
+function percentile(aspect: SimilarityAspect, fraction: number): number {
+	const scores = allPairs.map((similarity) => similarity[aspect]).sort((a, b) => a - b);
+	return scores[Math.floor(scores.length * fraction)];
+}
+
+function rankOf(code: string, other: string, aspect: SimilarityAspect): number {
+	return comparer.rank(code, aspect).findIndex((ranked) => ranked.code === other) + 1;
+}
+
+describe('flags considered similar', () => {
+	test.each([
+		['fr', 'us', 'color'],
+		['bs', 'cz', 'layout'],
+		['it', 'ie', 'layout'],
+		['it', 'ie', 'overall']
+	] as const)('%s and %s score in the top tenth of all pairs by %s', (a, b, aspect) => {
+		expect(comparer.compare(a, b)[aspect]).toBeGreaterThan(percentile(aspect, 0.9));
+	});
+
+	test.each([
+		['au', 'nz'],
+		['id', 'mc'],
+		['td', 'ro'],
+		['co', 'ec']
+	])('%s and %s are each other’s closest overall matches', (a, b) => {
+		expect(rankOf(a, b, 'overall')).toBeLessThanOrEqual(2);
+		expect(rankOf(b, a, 'overall')).toBeLessThanOrEqual(2);
+	});
+
+	test('Nordic crosses are each other’s closest layouts', () => {
+		const nordic = ['se', 'no', 'fi', 'dk', 'is'];
+		const closest = comparer.rank('se', 'layout').slice(0, nordic.length - 1);
+		expect(closest.map((ranked) => ranked.code).sort()).toEqual(['dk', 'fi', 'is', 'no']);
+	});
+});
+
+describe('layout ignores which color fills a region', () => {
+	test('mirrored tricolors match exactly', () => {
+		expect(comparer.compare('ie', 'ci').layout).toBeCloseTo(1);
+	});
+
+	test('inverted bicolors match exactly', () => {
+		expect(comparer.compare('id', 'pl').layout).toBeCloseTo(1);
+	});
+});
+
+describe('aspects stay independent', () => {
+	test('vertical and horizontal tricolors in the same colors match by color, not layout', () => {
+		const similarity = comparer.compare('fr', 'nl');
+		expect(similarity.color).toBeGreaterThan(percentile('color', 0.9));
+		expect(similarity.layout).toBeLessThan(percentile('layout', 0.5));
+	});
+
+	test('the same layout in unrelated colors matches by layout, not color', () => {
+		const similarity = comparer.compare('fr', 'ml');
+		expect(similarity.layout).toBeCloseTo(1);
+		expect(similarity.color).toBeLessThan(0.1);
+	});
+
+	test('sharing both ranks above sharing either alone', () => {
+		const both = comparer.compare('it', 'mx').overall;
+		expect(both).toBeGreaterThan(comparer.compare('it', 'fr').overall);
+		expect(both).toBeGreaterThan(comparer.compare('it', 'bg').overall);
+	});
+});
