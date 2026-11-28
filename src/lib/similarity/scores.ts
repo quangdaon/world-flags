@@ -5,7 +5,7 @@ const indexByCode = new Map(cache.codes.map((code, index) => [code, index]));
 
 /** Precomputed similarity between two flags, read from the cache built by `npm run build:similarity`. */
 export function similarity(a: string, b: string): number {
-	return cache.scores[indexOf(a)][indexOf(b)] / cache.scale;
+	return cache.scores[indexOf(a)][indexOf(b)];
 }
 
 export function rankSimilar(code: string): RankedFlag[] {
