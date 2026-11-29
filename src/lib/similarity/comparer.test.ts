@@ -22,11 +22,15 @@ function rankOf(code: string, other: string, aspect: SimilarityAspect): number {
 describe('flags considered similar', () => {
 	test.each([
 		['fr', 'us', 'color'],
-		['bs', 'cz', 'layout'],
 		['it', 'ie', 'layout'],
 		['it', 'ie', 'overall']
 	] as const)('%s and %s score in the top tenth of all pairs by %s', (a, b, aspect) => {
 		expect(comparer.compare(a, b)[aspect]).toBeGreaterThan(percentile(aspect, 0.9));
+	});
+
+	test('bs and cz rank among each other’s 20 closest layouts', () => {
+		expect(rankOf('bs', 'cz', 'layout')).toBeLessThanOrEqual(20);
+		expect(rankOf('cz', 'bs', 'layout')).toBeLessThanOrEqual(20);
 	});
 
 	test.each([
@@ -46,6 +50,29 @@ describe('flags considered similar', () => {
 	});
 });
 
+describe('quarter-turned layouts', () => {
+	test('relate, but less than the same layout as drawn', () => {
+		const turned = comparer.compare('fr', 'nl').layout;
+		expect(turned).toBeGreaterThan(percentile('layout', 0.9));
+		expect(turned).toBeLessThan(comparer.compare('fr', 'it').layout);
+	});
+
+	test('make Germany and Belgium each other’s closest match', () => {
+		expect(rankOf('de', 'be', 'overall')).toBe(1);
+		expect(rankOf('be', 'de', 'overall')).toBe(1);
+	});
+
+	test('put the Netherlands among France’s closest matches', () => {
+		expect(rankOf('fr', 'nl', 'overall')).toBeLessThanOrEqual(5);
+	});
+});
+
+describe('color shades', () => {
+	test('differing shades of the same hues still match closely', () => {
+		expect(comparer.compare('fr', 'nl').color).toBeGreaterThan(percentile('color', 0.9));
+	});
+});
+
 describe('layout ignores which color fills a region', () => {
 	test('mirrored tricolors match exactly', () => {
 		expect(comparer.compare('ie', 'ci').layout).toBeCloseTo(1);
@@ -57,12 +84,6 @@ describe('layout ignores which color fills a region', () => {
 });
 
 describe('aspects stay independent', () => {
-	test('vertical and horizontal tricolors in the same colors match by color, not layout', () => {
-		const similarity = comparer.compare('fr', 'nl');
-		expect(similarity.color).toBeGreaterThan(percentile('color', 0.9));
-		expect(similarity.layout).toBeLessThan(percentile('layout', 0.5));
-	});
-
 	test('the same layout in unrelated colors matches by layout, not color', () => {
 		const similarity = comparer.compare('fr', 'ml');
 		expect(similarity.layout).toBeCloseTo(1);

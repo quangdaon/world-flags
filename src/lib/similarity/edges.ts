@@ -1,3 +1,5 @@
+import { turnGrid, type Turn } from './grid.js';
+
 const ORIENTATION_BUCKETS = 8;
 const NO_EDGE = '.';
 const EDGE_TOLERANCE = 1.5;
@@ -23,18 +25,27 @@ export interface EdgeProfile {
 	matchField: Float32Array;
 }
 
-/** Builds edge profiles weighted by rarity across the given flags, so common lines count for less than distinctive ones. */
-export function createEdgeProfiles(edgeGrids: string[][]): EdgeProfile[] {
+/** Learns edge rarity across the given flags, so profiles built with it count common lines for less than distinctive ones. */
+export function createEdgeProfiler(edgeGrids: string[][]): (edgeGrid: string[]) => EdgeProfile {
 	const grid = { columns: edgeGrids[0][0].length, rows: edgeGrids[0].length };
-	const parsed = edgeGrids.map(parseEdges);
-	const rarity = edgeRarity(parsed, grid);
+	const rarity = edgeRarity(edgeGrids.map(parseEdges), grid);
 
-	return parsed.map((edges) => ({
-		grid,
-		edges,
-		weights: edges.map((edge) => rarity[fieldIndex(edge, grid)]),
-		matchField: matchField(edges, grid)
-	}));
+	return (edgeGrid) => {
+		const edges = parseEdges(edgeGrid);
+		return {
+			grid,
+			edges,
+			weights: edges.map((edge) => rarity[fieldIndex(edge, grid)]),
+			matchField: matchField(edges, grid)
+		};
+	};
+}
+
+export function turnEdges(edgeGrid: string[], turn: Turn): string[] {
+	const quarterTurn = ORIENTATION_BUCKETS / 2;
+	return turnGrid(edgeGrid, turn, (cell) =>
+		cell === NO_EDGE ? cell : String((Number(cell) + quarterTurn) % ORIENTATION_BUCKETS)
+	);
 }
 
 export function edgeAgreement(a: EdgeProfile, b: EdgeProfile): number {
