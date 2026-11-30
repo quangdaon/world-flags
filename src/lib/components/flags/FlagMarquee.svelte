@@ -49,7 +49,7 @@
 				{#each [row, row] as copy, copyIndex (copyIndex)}
 					<div class="copy">
 						{#each copy as code, i (i)}
-							<img src={flagUrl(code)} alt="" />
+							<img src={flagUrl(code, 'sm')} alt="" />
 						{/each}
 					</div>
 				{/each}

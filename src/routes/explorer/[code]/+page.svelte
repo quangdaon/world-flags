@@ -15,7 +15,7 @@
 </svelte:head>
 
 <section class="selected">
-	<img src={flagUrl(country.code)} alt="Flag of {country.name}" />
+	<img src={flagUrl(country.code, 'lg')} alt="Flag of {country.name}" />
 	<h1>{country.name}</h1>
 </section>
 

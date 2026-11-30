@@ -17,7 +17,7 @@
 	</header>
 
 	<div class="stage">
-		<img src={flagUrl(code)} alt="" />
+		<img src={flagUrl(code, 'lg')} alt="" />
 	</div>
 </section>
 

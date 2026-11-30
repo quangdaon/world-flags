@@ -9,7 +9,7 @@
 	},
 	"scripts": {
 		"dev": "vite dev",
-		"build:pngs": "node scripts/build-pngs.js :200",
+		"build:pngs": "node scripts/build-pngs.js sm=:120 lg=:600",
 		"build:attributes": "node scripts/build-flag-attributes.js && npm run build:similarity",
 		"build:similarity": "node scripts/build-flag-similarity.js",
 		"build": "npm run build:pngs && vite build",

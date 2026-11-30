@@ -43,17 +43,17 @@ The game runs at `/`. During development, a flag explorer at `/explorer` shows e
 
 ## Scripts
 
-| Command                    | What it does                                                  |
-| -------------------------- | ------------------------------------------------------------- |
-| `npm run dev`              | Start the development server                                  |
-| `npm run build`            | Render flag PNGs, then build the app                          |
-| `npm run build:pngs`       | Render `static/flags/*.png` (200px tall) from the source SVGs |
-| `npm run build:attributes` | Analyze every flag, then rebuild the similarity cache         |
-| `npm run build:similarity` | Rebuild the similarity cache from the existing attributes     |
-| `npm test`                 | Run the unit tests                                            |
-| `npm run check`            | Type-check with `svelte-check`                                |
-| `npm run lint`             | Check formatting and lint                                     |
-| `npm run format`           | Format with Prettier                                          |
+| Command                    | What it does                                                                                             |
+| -------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `npm run dev`              | Start the development server                                                                             |
+| `npm run build`            | Render flag PNGs, then build the app                                                                     |
+| `npm run build:pngs`       | Render flag PNGs from the source SVGs: `static/flags/sm` (120px tall) and `static/flags/lg` (600px tall) |
+| `npm run build:attributes` | Analyze every flag, then rebuild the similarity cache                                                    |
+| `npm run build:similarity` | Rebuild the similarity cache from the existing attributes                                                |
+| `npm test`                 | Run the unit tests                                                                                       |
+| `npm run check`            | Type-check with `svelte-check`                                                                           |
+| `npm run lint`             | Check formatting and lint                                                                                |
+| `npm run format`           | Format with Prettier                                                                                     |
 
 Rebuild the attributes after changing the flag set or `scripts/build-flag-attributes.js`. Rebuild the similarity cache after changing anything in `src/lib/similarity`. A test fails if the cache no longer matches the current attributes.
 

@@ -15,7 +15,7 @@
 
 <li>
 	<a {href}>
-		<img src={flagUrl(country.code)} alt="" loading="lazy" />
+		<img src={flagUrl(country.code, 'sm')} alt="" loading="lazy" />
 		{#if rank !== undefined || similarity !== undefined}
 			<span class="meta">
 				{#if rank !== undefined}<span class="rank">#{rank}</span>{/if}

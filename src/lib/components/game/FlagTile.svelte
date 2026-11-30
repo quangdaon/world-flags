@@ -26,11 +26,11 @@
 		{disabled}
 		onclick={() => onSelect(code)}
 	>
-		<img src={flagUrl(code)} alt="" draggable="false" />
+		<img src={flagUrl(code, 'sm')} alt="" draggable="false" />
 	</button>
 {:else}
 	<div class="tile {status}">
-		<img src={flagUrl(code)} alt={name} />
+		<img src={flagUrl(code, 'sm')} alt={name} />
 	</div>
 {/if}
 

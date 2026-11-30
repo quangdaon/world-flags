@@ -102,7 +102,10 @@ export class GameSession {
 			codes: cache.codes.filter((code) => !memorizedThisGame.includes(code)),
 			similarity
 		});
-		await preloadImages([...round.memorize, ...round.grid].map(flagUrl));
+		await preloadImages([
+			...round.memorize.map((code) => flagUrl(code, 'lg')),
+			...round.grid.map((code) => flagUrl(code, 'sm'))
+		]);
 
 		this.round = round;
 		this.selected = [];

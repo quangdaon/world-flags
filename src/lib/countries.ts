@@ -23,6 +23,9 @@ export function getSimilarCountries(code: string): SimilarCountry[] {
 	});
 }
 
-export function flagUrl(code: string): string {
-	return `/flags/${code.toLowerCase()}.png`;
+export type FlagSize = 'sm' | 'lg';
+
+/** `sm` is 120px tall for grids and thumbnails; `lg` is 600px tall for flags shown large. */
+export function flagUrl(code: string, size: FlagSize): string {
+	return `/flags/${size}/${code.toLowerCase()}.png`;
 }
