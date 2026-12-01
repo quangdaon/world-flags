@@ -18,7 +18,7 @@
 	<h2>Final score</h2>
 
 	<p class="points">
-		<span class="value">{signedPoints(totalPoints)}</span>
+		<span class="value">{totalPoints}</span>
 		<span class="unit">points</span>
 	</p>
 

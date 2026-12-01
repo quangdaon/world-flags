@@ -1,10 +1,10 @@
 <script lang="ts">
 	import FlagMarquee from '#lib/components/flags/FlagMarquee.svelte';
+	import HowToPlay from '#lib/components/game/HowToPlay.svelte';
 	import Button from '#lib/components/global/Button.svelte';
 	import Modal from '#lib/components/global/Modal.svelte';
 	import { getCountries } from '#lib/countries.js';
-	import { Difficulties, GameRules, type Difficulty } from '#lib/game/config.js';
-	import { signedPoints } from '#lib/game/format.js';
+	import { Difficulties, type Difficulty } from '#lib/game/config.js';
 
 	interface Props {
 		starting: boolean;
@@ -20,11 +20,6 @@
 		Difficulty,
 		(typeof Difficulties)[Difficulty]
 	][];
-	const { roundsPerGame, memorize, grid, selection, scoring } = GameRules;
-
-	function formatPoints(points: number): string {
-		return points === 0 ? 'no change' : `${signedPoints(points)} points`;
-	}
 </script>
 
 <FlagMarquee {codes} />
@@ -54,7 +49,9 @@
 			A <a href="https://www.quangdao.com/" target="_blank" rel="noopener noreferrer">
 				Quangdao Nguyen
 			</a>
-			catastrophe. All rights reserved. |&nbsp;&nbsp;<a href="https://github.com/quangdaon/world-flags">
+			catastrophe. All rights reserved. |&nbsp;&nbsp;<a
+				href="https://github.com/quangdaon/world-flags"
+			>
 				GitHub Repo
 			</a>
 		</p>
@@ -62,42 +59,7 @@
 </div>
 
 <Modal bind:open={howToPlayOpen} title="How to play">
-	<ol class="steps">
-		<li>
-			<strong>Memorize.</strong>
-			{memorize.flagCount} flags appear one at a time, {memorize.flagDurationMs / 1000}
-			{memorize.flagDurationMs === 1000 ? 'second' : 'seconds'} each. The sequence plays
-			{memorize.cycles} times.
-		</li>
-		<li>
-			<strong>Find.</strong>
-			A grid of {grid.columns * grid.rows} flags appears. {grid.matchCount} of them were in the sequence.
-		</li>
-		<li>
-			<strong>Pick.</strong>
-			Choose up to {selection.picks} flags within {selection.durationMs / 1000} seconds. Submit early,
-			or your picks are submitted when time runs out.
-		</li>
-	</ol>
-	<p>A game lasts {roundsPerGame} rounds, and your final score is the total of all of them.</p>
-
-	<h3>Scoring</h3>
-	<dl class="scoring">
-		<dt>Correct pick</dt>
-		<dd>{formatPoints(scoring.correct)}</dd>
-		<dt>Wrong pick</dt>
-		<dd>{formatPoints(scoring.incorrect)}</dd>
-		<dt>Unused pick</dt>
-		<dd>{formatPoints(scoring.unused)}</dd>
-	</dl>
-
-	<h3>Difficulty</h3>
-	<dl class="difficulty-list">
-		{#each difficulties as [key, difficulty] (key)}
-			<dt>{difficulty.label}</dt>
-			<dd>{difficulty.description}</dd>
-		{/each}
-	</dl>
+	<HowToPlay />
 </Modal>
 
 <style>
@@ -174,45 +136,5 @@
 
 	.difficulties :global(button) {
 		min-width: 8.5rem;
-	}
-
-	p {
-		margin: 0 0 1.5rem;
-	}
-
-	.steps {
-		margin: 0 0 1rem;
-		padding-left: 1.25rem;
-	}
-
-	.steps li + li {
-		margin-top: 0.5rem;
-	}
-
-	h3 {
-		margin: 0 0 0.5rem;
-		font-family: var(--font-display);
-		font-size: 1.375rem;
-		font-weight: 700;
-	}
-
-	dl {
-		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: 0.375rem 1.25rem;
-		margin: 0 0 1.5rem;
-	}
-
-	dl:last-child {
-		margin-bottom: 0;
-	}
-
-	dt {
-		font-weight: 600;
-	}
-
-	dd {
-		margin: 0;
-		color: var(--color-text-muted);
 	}
 </style>

@@ -11,10 +11,10 @@ export const GameRules: GameRulesConfig = {
 	roundsPerGame: 3,
 	memorize: {
 		flagCount: 10,
-		flagDurationMs: 1000,
+		flagDurationMs: 10,
 		cycles: 3
 	},
-	getReadyDurationMs: 3000,
+	getReadyDurationMs: 300,
 	grid: {
 		columns: 5,
 		rows: 5,
@@ -47,8 +47,7 @@ export interface DifficultySettings {
 export const Difficulties = {
 	easy: {
 		label: 'Easy',
-		description:
-			'Memorized flags look different from each other, and decoys look different from them.',
+		description: 'Flags shown are deliberately more distinct.',
 		memorize: { preference: -8, maxSimilarity: 0.35 },
 		decoys: { preference: -16, maxSimilarity: 0.3 }
 	},
@@ -60,7 +59,7 @@ export const Difficulties = {
 	},
 	hard: {
 		label: 'Hard',
-		description: 'Memorized flags look alike, and most decoys resemble them.',
+		description: 'Flags that look similar will appear more frequently.',
 		memorize: { preference: 6, maxSimilarity: 1 },
 		decoys: { preference: 14, maxSimilarity: 1 }
 	}
