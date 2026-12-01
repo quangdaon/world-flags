@@ -11,10 +11,10 @@ export const GameRules: GameRulesConfig = {
 	roundsPerGame: 3,
 	memorize: {
 		flagCount: 10,
-		flagDurationMs: 10,
+		flagDurationMs: 1000,
 		cycles: 3
 	},
-	getReadyDurationMs: 300,
+	getReadyDurationMs: 3000,
 	grid: {
 		columns: 5,
 		rows: 5,
