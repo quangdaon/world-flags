@@ -54,7 +54,7 @@
 			A <a href="https://www.quangdao.com/" target="_blank" rel="noopener noreferrer">
 				Quangdao Nguyen
 			</a>
-			catastrophe. All rights reserved. |&nbsp;&nbsp;<a href="https://github.com/todo">
+			catastrophe. All rights reserved. |&nbsp;&nbsp;<a href="https://github.com/quangdaon/world-flags">
 				GitHub Repo
 			</a>
 		</p>
