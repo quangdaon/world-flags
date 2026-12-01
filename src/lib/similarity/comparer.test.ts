@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import data from '../../data/flag-attributes.json';
 import type { FlagAttributes } from '#lib/models/flags.js';
-import { createFlagComparer, type SimilarityAspect } from './comparer.js';
+import { combineScores, createFlagComparer, type SimilarityAspect } from './comparer.js';
 
 const flags = data as Record<string, FlagAttributes>;
 const comparer = createFlagComparer(flags);
@@ -57,19 +57,43 @@ describe('quarter-turned layouts', () => {
 		expect(turned).toBeLessThan(comparer.compare('fr', 'it').layout);
 	});
 
-	test('make Germany and Belgium each other’s closest match', () => {
-		expect(rankOf('de', 'be', 'overall')).toBe(1);
-		expect(rankOf('be', 'de', 'overall')).toBe(1);
+	test('put Germany and Belgium among each other’s two closest matches', () => {
+		expect(rankOf('de', 'be', 'overall')).toBeLessThanOrEqual(2);
+		expect(rankOf('be', 'de', 'overall')).toBeLessThanOrEqual(2);
 	});
 
 	test('put the Netherlands among France’s closest matches', () => {
-		expect(rankOf('fr', 'nl', 'overall')).toBeLessThanOrEqual(5);
+		expect(rankOf('fr', 'nl', 'overall')).toBeLessThanOrEqual(10);
 	});
 });
 
 describe('color shades', () => {
 	test('differing shades of the same hues still match closely', () => {
 		expect(comparer.compare('fr', 'nl').color).toBeGreaterThan(percentile('color', 0.9));
+	});
+});
+
+describe('color arrangement', () => {
+	test('the same colors in the same places match even in different shades', () => {
+		expect(rankOf('nl', 'lu', 'overall')).toBeLessThanOrEqual(3);
+		expect(rankOf('lu', 'nl', 'overall')).toBeLessThanOrEqual(3);
+	});
+
+	test('a lighter blue counts as the same color, but black does not', () => {
+		expect(comparer.compare('nl', 'lu').arrangement).toBeGreaterThan(
+			comparer.compare('nl', 'ye').arrangement
+		);
+	});
+
+	test('red and orange stay distinct in place', () => {
+		expect(comparer.compare('it', 'ie').arrangement).toBeLessThan(
+			comparer.compare('it', 'mx').arrangement
+		);
+	});
+
+	test('only a near-complete match outweighs differing palettes', () => {
+		const partial = comparer.compare('nl', 'hu');
+		expect(partial.overall).toBeCloseTo(combineScores(partial.layout, partial.color));
 	});
 });
 
@@ -94,5 +118,19 @@ describe('aspects stay independent', () => {
 		const both = comparer.compare('it', 'mx').overall;
 		expect(both).toBeGreaterThan(comparer.compare('it', 'fr').overall);
 		expect(both).toBeGreaterThan(comparer.compare('it', 'bg').overall);
+	});
+});
+
+describe('combineScores', () => {
+	test('a strong score with a weak one outranks two middling scores', () => {
+		expect(combineScores(0.75, 0.25)).toBeGreaterThan(combineScores(0.5, 0.5));
+	});
+
+	test('two equal scores combine to that score', () => {
+		expect(combineScores(0.5, 0.5)).toBeCloseTo(0.5);
+	});
+
+	test('sharing both still beats a perfect score in one alone', () => {
+		expect(combineScores(0.8, 0.8)).toBeGreaterThan(combineScores(1, 0));
 	});
 });

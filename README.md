@@ -62,10 +62,11 @@ Rebuild the attributes after changing the flag set or `scripts/build-flag-attrib
 Difficulty depends on knowing which flags look alike, which is computed ahead of time from the flag artwork.
 
 1. **Attributes** (`scripts/build-flag-attributes.js` → `src/data/flag-attributes.json`). Each SVG is rendered and its colors are clustered, with anti-aliasing blends removed. The result is a palette with each color's share of the flag, a 24×16 grid recording which color fills each cell, and a matching grid recording the direction of any boundary between colors.
-2. **Comparison** (`src/lib/similarity`). Each pair of flags gets two scores between 0 and 1:
+2. **Comparison** (`src/lib/similarity`). Each pair of flags gets three scores between 0 and 1:
    - **Color** compares palettes using the CIEDE2000 color difference. It mostly checks which colors appear, so different shades of the same colors still match closely.
    - **Layout** compares the shapes of the colored regions regardless of which color fills them. Boundaries that are rare across all flags count for more, so a hoist triangle outweighs a common horizontal stripe. A layout rotated a quarter turn counts at 80% of a match drawn the same way, which is what relates Germany to Belgium.
-3. **Cache** (`scripts/build-flag-similarity.js` → `src/data/flag-similarity.json`). The overall score, the average of color and layout, is stored for every pair. The game reads this cache instead of comparing flags while you play.
+   - **Arrangement** checks whether the same colors sit in the same places. Colors from the same family, such as navy and sky blue, count as a strong match whatever their shade, which is what relates the Netherlands to Luxembourg.
+3. **Cache** (`scripts/build-flag-similarity.js` → `src/data/flag-similarity.json`). The overall score is stored for every pair. It combines layout and color, where arrangement replaces color when the colors line up almost completely. The two are combined so the stronger one counts for more: a pair scoring 0.75 and 0.25 outranks a pair scoring 0.5 and 0.5. The game reads this cache instead of comparing flags while you play.
 
 Crests, seals and other fine detail aren't recognized, so flags that differ only in an emblem can score as near-identical.
 

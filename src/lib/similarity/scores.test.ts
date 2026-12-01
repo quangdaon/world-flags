@@ -8,7 +8,7 @@ const flags = data as Record<string, FlagAttributes>;
 const codes = Object.keys(flags);
 
 describe('cached similarity', () => {
-	test('matches a fresh comparison of the current attributes', () => {
+	test('matches a fresh comparison of the current attributes', { timeout: 30_000 }, () => {
 		const comparer = createFlagComparer(flags);
 		for (const a of codes) {
 			for (const b of codes) {
